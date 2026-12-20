@@ -1,0 +1,296 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+
+body {
+  overflow-x: hidden;
+  font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  background: #f5f7fa;
+  color: #222;
+}
+
+header {
+  background: #1f3b57;
+  color: #fff;
+  padding: 14px 20px;
+}
+
+.header-inner {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+header h1 {
+  margin: 5px 0 0;
+  font-size: 1.45rem;
+  line-height: 1.35;
+}
+
+.difficulty-picker {
+  width: min(320px, 45%);
+  display: grid;
+  grid-template-columns: auto minmax(110px, 1fr);
+  align-items: center;
+  gap: 5px 10px;
+}
+
+.difficulty-picker label {
+  font-weight: 700;
+}
+
+.difficulty-picker select {
+  min-height: 38px;
+  padding: 6px 10px;
+  border: 1px solid #c8d4df;
+  border-radius: 6px;
+  background: #fff;
+  color: #222;
+  font: inherit;
+}
+
+#difficulty-reminder {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: #e7f2ff;
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+main {
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.quiz-panels {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: stretch;
+  gap: 16px;
+}
+
+.panel {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid #e1e6eb;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgb(25 45 65 / 6%);
+}
+
+.panel h2 {
+  margin: 0 0 10px;
+  color: #1f3b57;
+  font-size: 1.15rem;
+}
+
+.panel-description {
+  margin: 0 0 8px;
+  color: #536273;
+  line-height: 1.5;
+}
+
+#h5p-container {
+  width: 100%;
+  min-width: 0;
+}
+
+#h5p-container iframe {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  border: 0;
+}
+
+.status-message {
+  margin: 10px 0 0;
+  color: #526170;
+  font-size: 0.9rem;
+}
+
+.status-message.error {
+  color: #a61b1b;
+}
+
+.tree-status {
+  margin: 0 0 8px;
+  color: #28643a;
+  font-weight: 700;
+}
+
+#tree-canvas {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+#tree-canvas canvas {
+  display: block;
+  width: 100% !important;
+  height: auto !important;
+}
+
+#records-area {
+  margin-top: 16px;
+}
+
+.records-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.records-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+#export-csv {
+  min-height: 38px;
+  padding: 7px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: #2877a8;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+#export-csv:disabled {
+  background: #aab6c0;
+  cursor: not-allowed;
+}
+
+.records-heading h2 {
+  margin-bottom: 12px;
+}
+
+#record-count {
+  margin: 0;
+  color: #536273;
+  font-size: 0.9rem;
+}
+
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+th,
+td {
+  padding: 10px 12px;
+  border: 1px solid #dce3e9;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+th {
+  background: #edf3f8;
+  color: #1f3b57;
+}
+
+tbody tr:nth-child(even) {
+  background: #f8fafc;
+}
+
+.answer-correct {
+  color: #24733b;
+  font-weight: 700;
+}
+
+.answer-incorrect {
+  color: #b3261e;
+  font-weight: 700;
+}
+
+.warn {
+  color: #b00020;
+  line-height: 1.6;
+}
+
+@media (max-width: 700px) {
+  header {
+    padding: 12px 14px;
+  }
+
+  .header-inner {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  header h1 {
+    font-size: 1.15rem;
+  }
+
+  .difficulty-picker {
+    width: min(260px, 55%);
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+
+  .difficulty-picker select {
+    width: 100%;
+  }
+
+  #difficulty-reminder {
+    font-size: 0.8rem;
+  }
+
+  main {
+    padding: 12px;
+  }
+
+  .quiz-panels {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .panel {
+    padding: 12px;
+  }
+
+  #records-area {
+    margin-top: 12px;
+  }
+
+  .records-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .records-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  th,
+  td {
+    padding: 8px 6px;
+    font-size: 0.9rem;
+  }
+}

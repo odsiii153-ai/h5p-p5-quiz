@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>國小數學題測驗｜知識樹</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <h1>國小數學題測驗</h1>
+    <div class="difficulty-picker">
+      <label for="difficulty-level">選擇難度</label>
+      <select id="difficulty-level" aria-describedby="difficulty-reminder">
+        <option value="easy">簡單</option>
+        <option value="hard">困難</option>
+      </select>
+      <p id="difficulty-reminder" aria-live="polite">簡單：加減到 20、乘法 1–9；除法都可整除。</p>
+    </div>
+  </div>
+</header>
+<main id="app">
+  <div class="quiz-panels">
+    <section id="h5p-area" class="panel" aria-labelledby="quiz-heading">
+      <h2 id="quiz-heading">開始作答</h2>
+      <div id="h5p-container"></div>
+      <p id="quiz-status" class="status-message" aria-live="polite">正在載入題組……</p>
+    </section>
+    <section id="p5-area" class="panel" aria-labelledby="tree-heading">
+      <h2 id="tree-heading">答對就長蘋果</h2>
+      <p class="panel-description">每答對一題，樹上就會多一顆紅蘋果。</p>
+      <p id="tree-status" class="tree-status" aria-live="polite">答對 0 題，樹上有 0 顆蘋果。</p>
+      <div id="tree-canvas" aria-label="依答題結果長出蘋果的樹"></div>
+    </section>
+  </div>
+  <section id="records-area" class="panel" aria-labelledby="records-heading">
+    <div class="records-heading">
+      <h2 id="records-heading">作答紀錄</h2>
+      <div class="records-actions">
+        <p id="record-count" aria-live="polite">目前還沒有作答紀錄。</p>
+        <button id="export-csv" type="button" disabled>匯出 CSV</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">題數</th>
+            <th scope="col">答對與否</th>
+            <th scope="col">作答時間</th>
+            <th scope="col">答題用時</th>
+          </tr>
+        </thead>
+        <tbody id="answer-records">
+          <tr id="empty-record">
+            <td colspan="4">完成第一題後，紀錄會顯示在這裡。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+<script src="lib/p5.min.js"></script>
+<script src="h5p-player/main.bundle.js"></script>
+<script>
+const H5P_PATH = 'h5p/quiz';
+const H5PPlayer = window.H5PStandalone && window.H5PStandalone.H5P;
+const difficultyLevel = document.getElementById('difficulty-level');
+const quizStatus = document.getElementById('quiz-status');
+let quizLoadNumber = 0;
+
+window.currentDifficulty = 'easy';
+window.loadH5PQuiz = async function (difficulty) {
+  const loadNumber = ++quizLoadNumber;
+  const contentJsonPath = difficulty === 'hard'
+    ? H5P_PATH + '/content/hard'
+    : H5P_PATH + '/content';
+  const el = document.getElementById('h5p-container');
+  window.currentDifficulty = difficulty;
+  difficultyLevel.disabled = true;
+  el.replaceChildren();
+  quizStatus.textContent = '正在載入' + (difficulty === 'hard' ? '困難' : '簡單') + '題組……';
+  quizStatus.classList.remove('error');
+
+  try {
+    const ok = await fetch(H5P_PATH + '/h5p.json').then(r => r.ok).catch(() => false);
+    if (!ok) {
+      throw new Error('找不到 ' + H5P_PATH + '/h5p.json，請確認題組資料夾並使用 Live Server 開啟。');
+    }
+
+    const contentResponse = await fetch(contentJsonPath + '/content.json');
+    if (!contentResponse.ok) {
+      throw new Error('找不到 ' + contentJsonPath + '/content.json。');
+    }
+    const selectedContent = await contentResponse.json();
+    if (!Array.isArray(selectedContent.questions)) {
+      throw new Error('題庫格式錯誤：找不到 questions 題目清單。');
+    }
+    window.currentQuestionIds = selectedContent.questions.map(function (question) {
+      return question.subContentId;
+    }).filter(Boolean);
+    window.currentQuestionTotal = selectedContent.questions.length;
+
+    if (typeof H5PPlayer !== 'function') {
+      throw new Error('找不到本機 h5p-player/main.bundle.js 播放器。');
+    }
+
+    await new H5PPlayer(el, {
+      h5pJsonPath: H5P_PATH,
+      contentJsonPath: contentJsonPath,
+      frameJs: 'h5p-player/frame.bundle.js',
+      frameCss: 'h5p-player/styles/h5p.css',
+      customCss: 'style.css'
+    });
+
+    if (loadNumber !== quizLoadNumber) return null;
+    const iframe = el.querySelector('iframe');
+    if (!iframe) throw new Error('播放器已啟動，但找不到題目 iframe。');
+    window.dispatchEvent(new CustomEvent('h5p:ready', {
+      detail: {
+        iframe: iframe,
+        difficulty: difficulty,
+        questionIds: window.currentQuestionIds,
+        questionTotal: window.currentQuestionTotal
+      }
+    }));
+    return iframe;
+  } catch (error) {
+    if (loadNumber === quizLoadNumber) {
+      console.error('H5P 題組載入失敗：', error);
+      quizStatus.textContent = 'H5P 題組載入失敗：' + error.message;
+      quizStatus.classList.add('error');
+    }
+    return null;
+  } finally {
+    if (loadNumber === quizLoadNumber) difficultyLevel.disabled = false;
+  }
+};
+
+window.h5pReady = window.loadH5PQuiz('easy');
+</script>
+<script src="bridge.js"></script>
+<script src="sketch.js"></script>
+<script>
+const difficultyReminder = document.getElementById('difficulty-reminder');
+difficultyLevel.addEventListener('change', function () {
+  if (typeof window.resetAnswers === 'function') window.resetAnswers();
+  difficultyReminder.textContent = difficultyLevel.value === 'hard'
+    ? '困難：加減到 1000、乘到 12×12；除法都可整除。'
+    : '簡單：加減到 20、乘法 1–9；除法都可整除。';
+  window.h5pReady = window.loadH5PQuiz(difficultyLevel.value);
+});
+</script>
+</body>
+</html>
